@@ -24,3 +24,8 @@
 
 /
   Cache-Control: public, max-age=0, must-revalidate
+
+# Temporary internal tool: prevent search engine indexing
+/alergenos.html
+  X-Robots-Tag: noindex, nofollow
+

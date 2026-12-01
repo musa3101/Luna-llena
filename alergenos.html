@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Control de Alérgenos — Bar Luna Llena</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --ink: #1C1917;
+      --ink-secondary: #57534E;
+      --ink-muted: #78716C;
+      --brand: #5C4938;
+      --brand-dark: #3E3024;
+      --brand-tint: #F3EDE6;
+      --accent: #B45309;
+      --accent-bg: #FEF3C7;
+      --accent-border: #F59E0B;
+      --ok: #15803D;
+      --ok-bg: #DCFCE7;
+      --ok-border: #22C55E;
+      --wa: #16A34A;
+      --wa-hover: #15803D;
+      --border: #E7E2D8;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 12px 32px rgba(28, 25, 23, 0.14);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      letter-spacing: -0.015em;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .guide-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--brand-tint);
+      color: var(--brand-dark);
+      border: 1px solid #DFD5C7;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 160ms ease;
+    }
+
+    .guide-btn:active {
+      transform: scale(0.97);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #EAE5DC;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand), var(--ok));
+      border-radius: 999px;
+      transition: width 240ms var(--ease-out);
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* CONTROLS & NAV */
+    .subbar {
+      max-width: 840px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .filter-tabs {
+      flex: 1 1 260px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #EAE5DC;
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+    }
+
+    .filter-tab:active {
+      transform: scale(0.97);
+    }
+
+    .filter-tab.active {
+      background: var(--surface);
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .next-pending-btn {
+      flex-shrink: 0;
+      border: 1px solid #DFD5C7;
+      background: var(--surface);
+      color: var(--brand-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 160ms var(--ease-out), background-color 160ms ease;
+    }
+
+    .next-pending-btn:active {
+      transform: scale(0.97);
+    }
+
+    .next-pending-btn.hidden {
+      display: none;
+    }
+
+    .section-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .section-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      flex-shrink: 0;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: transform 150ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+    }
+
+    .pill:active {
+      transform: scale(0.97);
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 6px 16px 24px;
+    }
+
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+
+    .intro-card strong {
+      color: var(--ink);
+    }
+
+    .intro-bn {
+      display: block;
+      margin-top: 6px;
+      color: var(--brand-dark);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+
+    .section-header {
+      scroll-margin-top: 108px;
+      margin: 24px 0 12px;
+      padding: 0 2px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 2px solid #E5DEC9;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-dark);
+    }
+
+    .section-bn {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    /* DISH CARD */
+    .dish-card {
+      scroll-margin-top: 108px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 180ms ease;
+    }
+
+    .dish-card.is-done {
+      border-color: #BBF7D0;
+    }
+
+    .dish-card.is-done.has-allergens {
+      border-color: #FDE68A;
+    }
+
+    .dish-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dish-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dish-num {
+      flex-shrink: 0;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--brand-tint);
+      color: var(--brand-dark);
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .dish-name {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .dish-price {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-badge.done {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .status-badge.has-allergens {
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .collapse-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--brand-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .collapse-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .compact-summary {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .dish-card.is-collapsed .compact-summary {
+      display: block;
+    }
+
+    .dish-card.is-collapsed .dish-body {
+      display: none;
+    }
+
+    .dish-body {
+      margin-top: 14px;
+    }
+
+    .summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .summary-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--accent-bg);
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+
+    .summary-chip.ok {
+      background: var(--ok-bg);
+      color: #166534;
+      border-color: #86EFAC;
+    }
+
+    .summary-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      font-style: italic;
+    }
+
+    /* NO ALLERGENS BUTTON */
+    .none-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .none-btn:active {
+      transform: scale(0.985);
+    }
+
+    .none-btn.selected {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .none-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .none-es {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .none-btn.selected .none-es {
+      color: #14532D;
+    }
+
+    .none-bn {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .none-btn.selected .none-bn {
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .check-circle {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: transparent;
+      background: #FFFFFF;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .none-btn.selected .check-circle {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #FFFFFF;
+    }
+
+    /* ALLERGEN GRID */
+    .allergen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    @media (min-width: 440px) {
+      .allergen-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 720px) {
+      .allergen-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .allergen-btn {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .allergen-btn:active {
+      transform: scale(0.97);
+    }
+
+    .allergen-btn.selected {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+    }
+
+    .al-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .al-es {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .al-es em {
+      font-style: italic;
+    }
+
+    .allergen-btn.selected .al-es {
+      color: #78350F;
+    }
+
+    .al-bn {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      line-height: 1.35;
+    }
+
+    .allergen-btn.selected .al-bn {
+      color: #92400E;
+    }
+
+    .al-hint {
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      margin-top: 1px;
+    }
+
+    .allergen-btn.selected .al-hint {
+      color: #78350F;
+    }
+
+    .al-box {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: transparent;
+      margin-top: 2px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .allergen-btn.selected .al-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    /* NOTE INPUT & DONE ACTION */
+    .note-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .note-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 16px;
+      color: var(--ink);
+      font-family: inherit;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .note-input::placeholder {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .note-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: #FFFFFF;
+    }
+
+    .done-collapse-btn {
+      flex-shrink: 0;
+      border: 1px solid #DFD5C7;
+      background: var(--brand-tint);
+      color: var(--brand-dark);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .dish-card.is-done .done-collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .done-collapse-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* HOVER STATES ONLY FOR POINTER DEVICES */
+    @media (hover: hover) and (pointer: fine) {
+      .guide-btn:hover,
+      .next-pending-btn:hover,
+      .collapse-toggle:hover,
+      .done-collapse-btn:hover {
+        background: #EAE0D2;
+      }
+      .pill:hover {
+        border-color: var(--brand);
+        color: var(--brand-dark);
+      }
+      .none-btn:not(.selected):hover,
+      .allergen-btn:not(.selected):hover {
+        border-color: #C7BFB3;
+        background: #F5F2EC;
+      }
+      .btn-wa:hover {
+        background: var(--wa-hover);
+      }
+      .btn-copy:hover {
+        background: #EAE0D2;
+      }
+    }
+
+    /* BOTTOM BAR */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .bottom-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .btn-wa {
+      background: var(--wa);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+      transition: transform 160ms var(--ease-out), background-color 160ms ease;
+    }
+
+    .btn-wa:active {
+      transform: scale(0.98);
+    }
+
+    .btn-copy {
+      background: var(--brand-tint);
+      color: var(--brand-dark);
+      border: 1px solid #DFD5C7;
+      border-radius: 13px;
+      padding: 13px 15px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), background-color 160ms ease;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.97);
+    }
+
+    /* MODAL GUIDE */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(28, 25, 23, 0.55);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 600px;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      margin: auto;
+      box-shadow: var(--shadow-md);
+      transform: scale(0.96);
+      transition: transform 220ms var(--ease-out);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--brand-dark);
+    }
+
+    .close-btn {
+      background: #F3F4F6;
+      border: none;
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease;
+    }
+
+    .close-btn:active {
+      transform: scale(0.95);
+    }
+
+    .guide-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #F1ECE3;
+      font-size: 0.85rem;
+    }
+
+    .guide-item:last-child {
+      border-bottom: none;
+    }
+
+    .guide-item strong {
+      color: var(--brand-dark);
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: #1C1917;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .reset-area {
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), border-color 150ms ease;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div>
+          <h1 class="brand-title">Bar Luna Llena — Alérgenos</h1>
+          <p class="brand-sub">Control de carta · মেনুর অ্যালার্জেন তালিকা</p>
+        </div>
+        <button type="button" class="guide-btn" id="openGuideBtn">📖 Guía / সহায়িকা</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="28" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="progress-label" id="progressLabel">0 / 28 (0%)</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="controls-row">
+      <div class="filter-tabs" role="tablist" aria-label="Filtrar platos">
+        <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">Todos (28)</button>
+        <button type="button" class="filter-tab" data-filter="pending" role="tab" aria-selected="false">Pendientes</button>
+        <button type="button" class="filter-tab" data-filter="done" role="tab" aria-selected="false">Revisados</button>
+      </div>
+      <button type="button" class="next-pending-btn" id="nextPendingBtn">Siguiente pendiente ↓</button>
+    </div>
+    <nav class="section-pills" aria-label="Secciones de la carta">
+      <a class="pill" href="#sec-picar">Para Picar (1–14)</a>
+      <a class="pill" href="#sec-desayunos">Desayunos (15–17)</a>
+      <a class="pill" href="#sec-cafes">Cafés (18–21)</a>
+      <a class="pill" href="#sec-menus">Menús (22–25)</a>
+      <a class="pill" href="#sec-combinados">Combinados (26–28)</a>
+    </nav>
+  </div>
+
+  <main class="container">
+    <div class="intro-card">
+      <strong>Instrucciones:</strong> Marca los alérgenos que lleva cada plato o pulsa <em>"Sin alérgenos"</em> si no lleva ninguno. Se guarda solo. Al terminar, pulsa el botón verde abajo para enviármelo.
+      <span class="intro-bn"><strong>নির্দেশনা:</strong> প্রতিটি খাবারে যে অ্যালার্জেনগুলো আছে তা সিলেক্ট করুন, অথবা কিছু না থাকলে "Sin alérgenos" চাপুন। সব অটোমেটিক সেভ হবে। শেষ হলে নিচের সবুজ বাটনে চাপ দিয়ে আমাকে পাঠিয়ে দিন।</span>
+    </div>
+
+    <div id="dishList"></div>
+
+    <div class="reset-area">
+      <button type="button" class="reset-btn" id="resetBtn">Borrar todo y empezar de cero / সব মুছুন</button>
+    </div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="btn-wa" id="sendWaBtn">📲 Enviar por WhatsApp</button>
+      <button type="button" class="btn-copy" id="copyBtn">📋 Copiar</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="guideTitle">Reglas rápidas / জরুরি নিয়ম</h2>
+        <button type="button" class="close-btn" id="closeGuideBtn" aria-label="Cerrar guía">✕</button>
+      </div>
+      <div class="guide-item">
+        <strong>1. Sulfitos (>10 mg/kg o 10 mg/l):</strong> Si usas vino, vinagre o salsas/encurtidos con sulfitos por encima de ese límite, márcalo.<br>
+        <span>ওয়াইন, ভিনেগার বা কেনা সসে সালফাইট (10 mg/l এর বেশি) থাকলে অবশ্যই মার্ক করুন।</span>
+      </div>
+      <div class="guide-item">
+        <strong>2. Ingredientes ocultos / লুকানো উপাদান:</strong> Revisa pan rallado (gluten), pastillas de caldo (suelen llevar apio o soja), mayonesa/alioli (huevo) y mantequilla/queso/nata (leche).<br>
+        <span>ব্রেডক্রাম্বস, স্টক কিউব (সেলেরি/সয়া), মেয়োনিজ/আইওলি (ডিম) এবং পনির/মাখন (দুধ) ভালো করে চেক করুন।</span>
+      </div>
+      <div class="guide-item">
+        <strong>3. Aceite de freidora / ফ্রায়ারের তেল:</strong> Si fríes patatas en el mismo aceite que calamares, croquetas o nuggets, apúntalo en la nota del plato.<br>
+        <span>ক্যালামারি, ক্রোকেত বা নাগেটস ভাজার তেলে আলু ভাজলে খাবারের নোটে তা লিখে রাখুন।</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const ALLERGENS = [
+      { id: 1, short: "Gluten", es: "Cereales con <em>gluten</em>", bn: "গ্লুটেনযুক্ত শস্য", hint: "রুটি, ময়দা, পাস্তা, ব্রেডক্রাম্বস, বিয়ার" },
+      { id: 2, short: "Crustáceos", es: "<em>Crustáceos</em>", bn: "খোলসযুক্ত সামুদ্রিক প্রাণী", hint: "চিংড়ি (gambas, langostinos), কাঁকড়া" },
+      { id: 3, short: "Huevos", es: "<em>Huevos</em>", bn: "ডিম", hint: "ডিম, মেয়োনিজ, আইওলি (alioli), ব্যাটার" },
+      { id: 4, short: "Pescado", es: "<em>Pescado</em>", bn: "মাছ", hint: "যেকোনো মাছ, টুনা, অ্যাঙ্কোভি, মাছের স্টক" },
+      { id: 5, short: "Cacahuetes", es: "<em>Cacahuetes</em>", bn: "চিনাবাদাম", hint: "চিনাবাদাম বা বাদামের তেল/সস" },
+      { id: 6, short: "Soja", es: "<em>Soja</em>", bn: "সয়া", hint: "সয়া সস, স্টক কিউব, প্যাকেটজাত রুটি/সস" },
+      { id: 7, short: "Leche", es: "<em>Leche</em> (lactosa)", bn: "দুধ ও দুগ্ধজাত", hint: "দুধ, পনির (queso), মাখন, ক্রিম (nata)" },
+      { id: 8, short: "Frutos de cáscara", es: "<em>Frutos de cáscara</em>", bn: "শক্ত খোলসযুক্ত বাদাম", hint: "কাঠবাদাম, আখরোট, কাজু, পেস্তা, পেস্টো" },
+      { id: 9, short: "Apio", es: "<em>Apio</em>", bn: "সেলেরি", hint: "সেলেরি, স্টক কিউব (pastillas), স্যুপ/ঝোল" },
+      { id: 10, short: "Mostaza", es: "<em>Mostaza</em>", bn: "সরিষা (মাস্টার্ড)", hint: "মাস্টার্ড সস, সালাদ ড্রেসিং (vinagreta)" },
+      { id: 11, short: "Sésamo", es: "Granos de <em>sésamo</em>", bn: "তিল", hint: "তিলের দানা, বার্গার বান, হামাস" },
+      { id: 12, short: "Sulfitos", es: "<em>Sulfitos</em> (>10 mg/l)", bn: "সালফাইট", hint: "ওয়াইন, ভিনেগার, বিয়ার, আচার/কেনা সস" },
+      { id: 13, short: "Altramuces", es: "<em>Altramuces</em>", bn: "লুপিন বীজ", hint: "লুপিন স্ন্যাকস বা বিশেষ রুটির আটা" },
+      { id: 14, short: "Moluscos", es: "<em>Moluscos</em>", bn: "শামুক-ঝিনুক ও স্কুইড", hint: "ক্যালামারি, অক্টোপাস, ঝিনুক, ক্ল্যামস" }
+    ];
+
+    const ALLERGEN_MAP = Object.fromEntries(ALLERGENS.map(a => [a.id, a]));
+
+    const SECTIONS = [
+      {
+        id: "sec-picar",
+        title: "Para Picar",
+        bn: "স্ন্যাকস ও স্টার্টার",
+        items: [
+          { num: 1, name: "Ración patatas fritas", price: "4.00€" },
+          { num: 2, name: "Ración patatas bravas", price: "4.50€" },
+          { num: 3, name: "Sandwich mixto", price: "4.00€" },
+          { num: 4, name: "Sandwich pollo", price: "4.80€" },
+          { num: 5, name: "Sandwich tortilla francesa", price: "4.80€" },
+          { num: 6, name: "Bocadillo tortilla francesa", price: "4.50€" },
+          { num: 7, name: "Pepito de lomo", price: "4.50€" },
+          { num: 8, name: "Nuggets pollo", price: "4.50€" },
+          { num: 9, name: "Croquetas de pollo", price: "5.50€" },
+          { num: 10, name: "Alitas de pollo", price: "6.00€" },
+          { num: 11, name: "Calamares a la romana", price: "6.80€" },
+          { num: 12, name: "Falafel con ensalada", price: "7.50€" },
+          { num: 13, name: "Ensalada", price: "5.50€" },
+          { num: 14, name: "Hamburguesa con Patata o ensalada", price: "8.50€" }
+        ]
+      },
+      {
+        id: "sec-desayunos",
+        title: "Desayunos",
+        bn: "সকালের নাস্তা",
+        items: [
+          { num: 15, name: "Café + tostada tomate o croassán", price: "4.50€" },
+          { num: 16, name: "Café + tostada huevo revuelto", price: "5.50€" },
+          { num: 17, name: "Zumo/Lacao + sandwich jamón y queso", price: "5.00€" }
+        ]
+      },
+      {
+        id: "sec-cafes",
+        title: "Cafés",
+        bn: "কফি ও পানীয়",
+        items: [
+          { num: 18, name: "Café solo", price: "1.50€" },
+          { num: 19, name: "Café cortado", price: "1.60€" },
+          { num: 20, name: "Café con leche", price: "2.00€" },
+          { num: 21, name: "Carajillo wishqui", price: "2.50€" }
+        ]
+      },
+      {
+        id: "sec-menus",
+        title: "Menús (Incluye patatas + bebida)",
+        bn: "সেট মেনু (আলু ও পানীয়সহ)",
+        items: [
+          { num: 22, name: "Nugget, patatas + bebida", price: "7.80€" },
+          { num: 23, name: "Croquetas vegetales, patatas + bebida", price: "8.50€" },
+          { num: 24, name: "Alitas de pollo, patatas + bebida", price: "9.50€" },
+          { num: 25, name: "Hamburguesa, patatas + bebida", price: "9.80€" }
+        ]
+      },
+      {
+        id: "sec-combinados",
+        title: "Platos Combinados",
+        bn: "কম্বাইন্ড প্লেট",
+        items: [
+          { num: 26, name: "Huevos fritos con salchichas y ensalada", price: "8.20€" },
+          { num: 27, name: "Pechuga de pollo con ensalada y patatas", price: "9.50€" },
+          { num: 28, name: "Lomo con patatas y ensalada", price: "9.50€" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "bar_luna_llena_alergenos_v2";
+    let state = loadState();
+    let currentFilter = "all";
+    const collapsedMap = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateProgress();
+    }
+
+    function getDishState(num) {
+      if (!state[num]) {
+        state[num] = { none: false, allergens: [], note: "" };
+      }
+      return state[num];
+    }
+
+    function isDishDone(num) {
+      const d = getDishState(num);
+      return Boolean(d.none || (d.allergens && d.allergens.length > 0));
+    }
+
+    // Initialize collapsed state for already-completed dishes on load
+    SECTIONS.forEach(sec => {
+      sec.items.forEach(item => {
+        if (isDishDone(item.num)) {
+          collapsedMap[item.num] = true;
+        }
+      });
+    });
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function buildSummaryHtml(d) {
+      let chipsHtml = "";
+      if (d.none) {
+        chipsHtml = `<span class="summary-chip ok">✓ Sin alérgenos</span>`;
+      } else if (d.allergens.length > 0) {
+        chipsHtml = d.allergens
+          .map(id => `<span class="summary-chip">${id}. ${ALLERGEN_MAP[id].short}</span>`)
+          .join("");
+      }
+      const noteHtml = d.note && d.note.trim()
+        ? `<div class="summary-note">Nota: ${escapeHtml(d.note.trim())}</div>`
+        : "";
+      return `<div class="summary-chips">${chipsHtml}</div>${noteHtml}`;
+    }
+
+    function updateProgress() {
+      let done = 0;
+      SECTIONS.forEach(sec => {
+        sec.items.forEach(item => {
+          if (isDishDone(item.num)) done++;
+        });
+      });
+      const pct = Math.round((done / 28) * 100);
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressBar").setAttribute("aria-valuenow", String(done));
+      document.getElementById("progressLabel").textContent = `${done} / 28 (${pct}%)`;
+
+      const nextBtn = document.getElementById("nextPendingBtn");
+      if (done === 28) {
+        nextBtn.classList.add("hidden");
+      } else {
+        nextBtn.classList.remove("hidden");
+      }
+    }
+
+    function syncCardDom(num) {
+      const card = document.querySelector(`.dish-card[data-num="${num}"]`);
+      if (!card) return;
+
+      const d = getDishState(num);
+      const done = isDishDone(num);
+      const hasAllergens = d.allergens.length > 0;
+      const isCollapsed = Boolean(collapsedMap[num] && done);
+
+      card.classList.toggle("is-done", done);
+      card.classList.toggle("has-allergens", hasAllergens);
+      card.classList.toggle("is-collapsed", isCollapsed);
+
+      const badge = card.querySelector(".status-badge");
+      badge.className = "status-badge";
+      if (d.none) {
+        badge.classList.add("done");
+        badge.textContent = "✓ Sin alérgenos";
+      } else if (hasAllergens) {
+        badge.classList.add("has-allergens");
+        badge.textContent = `${d.allergens.length} marcado${d.allergens.length > 1 ? "s" : ""}`;
+      } else {
+        badge.textContent = "Pendiente";
+      }
+
+      const toggleBtn = card.querySelector(".collapse-toggle");
+      if (done) {
+        toggleBtn.style.display = "inline-flex";
+        toggleBtn.textContent = isCollapsed ? "Editar" : "Contraer";
+      } else {
+        toggleBtn.style.display = "none";
+      }
+
+      const noneBtn = card.querySelector(".none-btn");
+      noneBtn.classList.toggle("selected", d.none);
+      noneBtn.setAttribute("aria-pressed", String(d.none));
+
+      card.querySelectorAll(".allergen-btn").forEach(btn => {
+        const alId = Number(btn.dataset.allergen);
+        const active = d.allergens.includes(alId);
+        btn.classList.toggle("selected", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      const summary = card.querySelector(".compact-summary");
+      summary.innerHTML = buildSummaryHtml(d);
+
+      // If filtering pending/done, hide card cleanly if it no longer matches filter
+      if ((currentFilter === "pending" && done) || (currentFilter === "done" && !done)) {
+        renderList();
+      }
+    }
+
+    function renderList() {
+      const container = document.getElementById("dishList");
+      let html = "";
+
+      SECTIONS.forEach(sec => {
+        const filteredItems = sec.items.filter(item => {
+          const done = isDishDone(item.num);
+          if (currentFilter === "pending") return !done;
+          if (currentFilter === "done") return done;
+          return true;
+        });
+
+        if (filteredItems.length === 0) return;
+
+        html += `
+          <div class="section-header" id="${sec.id}">
+            <h2 class="section-title">${sec.title}</h2>
+            <span class="section-bn">${sec.bn}</span>
+          </div>
+        `;
+
+        filteredItems.forEach(item => {
+          const d = getDishState(item.num);
+          const done = isDishDone(item.num);
+          const hasAllergens = d.allergens.length > 0;
+          const isCollapsed = Boolean(collapsedMap[item.num] && done);
+
+          let badgeClass = "status-badge";
+          let badgeText = "Pendiente";
+          if (d.none) {
+            badgeClass += " done";
+            badgeText = "✓ Sin alérgenos";
+          } else if (hasAllergens) {
+            badgeClass += " has-allergens";
+            badgeText = `${d.allergens.length} marcado${d.allergens.length > 1 ? "s" : ""}`;
+          }
+
+          html += `
+            <article class="dish-card ${done ? "is-done" : ""} ${hasAllergens ? "has-allergens" : ""} ${isCollapsed ? "is-collapsed" : ""}" data-num="${item.num}">
+              <div class="dish-header">
+                <div class="dish-title-wrap">
+                  <span class="dish-num">${item.num}</span>
+                  <div>
+                    <h3 class="dish-name">${item.name}</h3>
+                    <span class="dish-price">${item.price}</span>
+                  </div>
+                </div>
+                <div class="header-actions">
+                  <span class="${badgeClass}">${badgeText}</span>
+                  <button type="button" class="collapse-toggle" data-action="toggle-collapse" style="display:${done ? "inline-flex" : "none"}">${isCollapsed ? "Editar" : "Contraer"}</button>
+                </div>
+              </div>
+
+              <div class="compact-summary">${buildSummaryHtml(d)}</div>
+
+              <div class="dish-body">
+                <button type="button" class="none-btn ${d.none ? "selected" : ""}" data-action="toggle-none" aria-pressed="${d.none}">
+                  <div class="none-text">
+                    <span class="none-es">Sin alérgenos (ninguno de los 14)</span>
+                    <span class="none-bn">কোনো অ্যালার্জেন নেই</span>
+                  </div>
+                  <span class="check-circle" aria-hidden="true">✓</span>
+                </button>
+
+                <div class="allergen-grid">
+                  ${ALLERGENS.map(al => {
+                    const active = d.allergens.includes(al.id);
+                    return `
+                      <button type="button" class="allergen-btn ${active ? "selected" : ""}" data-action="toggle-allergen" data-allergen="${al.id}" aria-pressed="${active}">
+                        <div class="al-info">
+                          <span class="al-es">${al.id}. ${al.es}</span>
+                          <span class="al-bn">${al.bn}</span>
+                          <span class="al-hint">${al.hint}</span>
+                        </div>
+                        <span class="al-box" aria-hidden="true">✓</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <div class="note-wrap">
+                  <input
+                    type="text"
+                    class="note-input"
+                    data-action="note"
+                    placeholder="Nota opcional (ej. aceite compartido / নোট লিখুন)..."
+                    value="${escapeHtml(d.note)}"
+                  />
+                  <button type="button" class="done-collapse-btn" data-action="collapse-done">✓ Listo</button>
+                </div>
+              </div>
+            </article>
+          `;
+        });
+      });
+
+      if (!html) {
+        html = `<div class="intro-card" style="text-align:center; margin-top:20px;">No hay platos en esta vista. Cambia el filtro arriba.</div>`;
+      }
+
+      container.innerHTML = html;
+      updateProgress();
+    }
+
+    // Event delegation on #dishList for zero-lag updates
+    const dishListEl = document.getElementById("dishList");
+
+    dishListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const card = btn.closest(".dish-card");
+      if (!card) return;
+      const num = Number(card.dataset.num);
+      const action = btn.dataset.action;
+      const d = getDishState(num);
+
+      if (action === "toggle-none") {
+        d.none = !d.none;
+        if (d.none) {
+          d.allergens = [];
+          collapsedMap[num] = true;
+        } else {
+          collapsedMap[num] = false;
+        }
+        saveState();
+        syncCardDom(num);
+      } else if (action === "toggle-allergen") {
+        const alId = Number(btn.dataset.allergen);
+        d.none = false;
+        collapsedMap[num] = false;
+        const idx = d.allergens.indexOf(alId);
+        if (idx > -1) {
+          d.allergens.splice(idx, 1);
+        } else {
+          d.allergens.push(alId);
+          d.allergens.sort((a, b) => a - b);
+        }
+        saveState();
+        syncCardDom(num);
+      } else if (action === "toggle-collapse") {
+        collapsedMap[num] = !collapsedMap[num];
+        syncCardDom(num);
+      } else if (action === "collapse-done") {
+        collapsedMap[num] = true;
+        syncCardDom(num);
+      }
+    });
+
+    dishListEl.addEventListener("input", (e) => {
+      const input = e.target.closest('input[data-action="note"]');
+      if (!input) return;
+      const card = input.closest(".dish-card");
+      if (!card) return;
+      const num = Number(card.dataset.num);
+      const d = getDishState(num);
+      d.note = input.value;
+      saveState();
+      const summary = card.querySelector(".compact-summary");
+      if (summary) summary.innerHTML = buildSummaryHtml(d);
+    });
+
+    // Filter tabs
+    document.querySelectorAll(".filter-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        currentFilter = tab.dataset.filter;
+        document.querySelectorAll(".filter-tab").forEach(b => {
+          const active = b === tab;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        renderList();
+      });
+    });
+
+    // Jump to next pending dish
+    document.getElementById("nextPendingBtn").addEventListener("click", () => {
+      if (currentFilter === "done") {
+        const allTab = document.querySelector('.filter-tab[data-filter="all"]');
+        allTab.click();
+      }
+      for (const sec of SECTIONS) {
+        for (const item of sec.items) {
+          if (!isDishDone(item.num)) {
+            const card = document.querySelector(`.dish-card[data-num="${item.num}"]`);
+            if (card) {
+              collapsedMap[item.num] = false;
+              syncCardDom(item.num);
+              card.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+            return;
+          }
+        }
+      }
+      showToast("¡Todos los platos revisados!");
+    });
+
+    function buildSummaryText() {
+      let lines = ["*ALÉRGENOS — BAR LUNA LLENA*", ""];
+      SECTIONS.forEach(sec => {
+        lines.push(`*${sec.title.toUpperCase()}*`);
+        sec.items.forEach(item => {
+          const d = getDishState(item.num);
+          let status = "⚠️ Sin revisar";
+          if (d.none) {
+            status = "✅ Sin alérgenos";
+          } else if (d.allergens.length > 0) {
+            status = d.allergens.map(id => `${id}. ${ALLERGEN_MAP[id].short}`).join(", ");
+          }
+          let line = `${item.num}. ${item.name} → ${status}`;
+          if (d.note && d.note.trim()) {
+            line += ` _(Nota: ${d.note.trim()})_`;
+          }
+          lines.push(line);
+        });
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    document.getElementById("sendWaBtn").addEventListener("click", () => {
+      const text = buildSummaryText();
+      const url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = buildSummaryText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copiado al portapapeles"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copiado al portapapeles");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("¿Seguro que quieres borrar todas las marcas? / সব মুছে ফেলবেন?")) {
+        state = {};
+        Object.keys(collapsedMap).forEach(k => delete collapsedMap[k]);
+        saveState();
+        renderList();
+        showToast("Datos borrados");
+      }
+    });
+
+    const guideModal = document.getElementById("guideModal");
+    function openGuide() {
+      guideModal.classList.add("open");
+    }
+    function closeGuide() {
+      guideModal.classList.remove("open");
+    }
+
+    document.getElementById("openGuideBtn").addEventListener("click", openGuide);
+    document.getElementById("closeGuideBtn").addEventListener("click", closeGuide);
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal) closeGuide();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && guideModal.classList.contains("open")) {
+        closeGuide();
+      }
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    renderList();
+  </script>
+</body>
+</html>
